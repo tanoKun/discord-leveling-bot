@@ -1,6 +1,7 @@
 import { InteractionContextType, REST, Routes, SlashCommandBuilder } from "discord.js";
 
 import { config } from "../src/config.js";
+import * as levelRanking from "../src/discord/commands/level-ranking.js";
 import * as levelReset from "../src/discord/commands/level-reset.js";
 import * as levelShow from "../src/discord/commands/level-show.js";
 
@@ -10,6 +11,7 @@ export function buildLevelCommand() {
     .setDescription("レベル関連のコマンド")
     .setContexts(InteractionContextType.Guild)
     .addSubcommand(levelShow.data)
+    .addSubcommand(levelRanking.data)
     .addSubcommand(levelReset.data);
 }
 

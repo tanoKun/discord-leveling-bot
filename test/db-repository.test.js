@@ -130,6 +130,28 @@ describe("member-repository (postgres)", { skip: TEST_DATABASE_URL ? false : "TE
     assert.equal(await repo.getVoiceRank(GUILD, "missing"), null);
   });
 
+  it("limits active members per category and preserves shared XP ranks", async () => {
+    await repo.grantTextXp(GUILD, "b", { xp: 16, cooldownSeconds: 60 });
+    await repo.grantTextXp(GUILD, "a", { xp: 16, cooldownSeconds: 60 });
+    await repo.grantTextXp(GUILD, "c", { xp: 8, cooldownSeconds: 60 });
+    await repo.addVoiceSeconds(GUILD, "c", 3600);
+    await repo.addVoiceSeconds(GUILD, "a", 30);
+    await repo.addVoiceSeconds(GUILD, "b", 60);
+    await repo.resetMember(GUILD, "inactive");
+
+    const { text, voice } = await repo.getTopMembers(GUILD, 10);
+    const ranks = (rows) => rows.map(({ userId, rank }) => [userId, rank]);
+
+    assert.deepEqual(ranks(text), [["a", 1], ["b", 1], ["c", 3]]);
+    assert.deepEqual(ranks(voice), [["c", 1], ["b", 2], ["a", 2]]);
+    assert.equal(voice[1].voiceSeconds, 60);
+    assert.equal(voice[1].voiceXp, 0n);
+
+    const top = await repo.getTopMembers(GUILD, 1);
+    assert.deepEqual(ranks(top.text), [["a", 1]]);
+    assert.deepEqual(ranks(top.voice), [["c", 1]]);
+  });
+
   it("keeps text and voice xp independent", async () => {
     const text = await repo.grantTextXp(GUILD, "u1", { xp: 100, cooldownSeconds: 60 });
 

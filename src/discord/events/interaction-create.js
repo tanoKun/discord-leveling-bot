@@ -1,6 +1,7 @@
 import { Events, MessageFlags } from "discord.js";
 
 import { logger } from "../../logger.js";
+import * as levelRanking from "../commands/level-ranking.js";
 import * as levelReset from "../commands/level-reset.js";
 import * as levelShow from "../commands/level-show.js";
 
@@ -8,6 +9,7 @@ export const name = Events.InteractionCreate;
 
 const subcommands = new Map([
   [levelShow.name, levelShow],
+  [levelRanking.name, levelRanking],
   [levelReset.name, levelReset]
 ]);
 

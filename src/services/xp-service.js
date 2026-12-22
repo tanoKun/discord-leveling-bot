@@ -80,6 +80,20 @@ export async function getProfile(guildId, userId, { repo = repository } = {}) {
   };
 }
 
+/** `/level ranking` 用に各部門の上位10人とレベル内の進捗を返す。 */
+export async function getRanking(guildId, { repo = repository } = {}) {
+  const { text, voice } = await repo.getTopMembers(guildId, 10);
+
+  return {
+    text: text.map(({ userId, textXp, rank }) => ({ userId, ...progressFor(textXp, rank) })),
+    voice: voice.map(({ userId, voiceXp, voiceSeconds, rank }) => ({
+      userId,
+      ...progressFor(voiceXp, rank),
+      seconds: voiceSeconds
+    }))
+  };
+}
+
 export async function resetMember(guildId, userId, { repo = repository } = {}) {
   await repo.resetMember(guildId, userId);
 }

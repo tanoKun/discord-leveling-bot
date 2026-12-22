@@ -89,6 +89,22 @@ export function createFakeRepository() {
       return rankBy("voiceXp", guildId, userId);
     },
 
+    async getTopMembers(guildId, limit) {
+      const members = [...rows.values()].filter((row) => row.guildId === guildId);
+      const top = (field, activity) =>
+        members
+          .filter((row) => row[activity] > 0)
+          .map((row) => ({ ...row, rank: rankBy(field, guildId, row.userId) }))
+          .sort((a, b) =>
+            a.rank - b.rank ||
+            Number(b[activity] - a[activity]) ||
+            a.userId.localeCompare(b.userId)
+          )
+          .slice(0, limit);
+
+      return { text: top("textXp", "textXp"), voice: top("voiceXp", "voiceSeconds") };
+    },
+
     async grantTextXp(guildId, userId, { xp, cooldownSeconds, now = new Date() }) {
       return serialize(async () => {
         const row = ensure(guildId, userId);

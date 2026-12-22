@@ -7,6 +7,7 @@ ProBot風のテンポでレベルが上がる、軽量なDiscord Level Bot。
 - VC滞在XP(チャットとは別のレベル・別の式。VCのみで Level 1 に約10時間、Level 10 に約150時間)
 - レベルカーブ: ProBot風の `floor(32.8739 * L^2 + 19.3492 * L)` に倍率を掛けたもの(Lv1〜5は3倍、Lv10以上は1.5倍、その間は線形補間)
 - `/level show [player]` — PNGランクカードにテキスト/ボイス両方のレベルとランクを表示(失敗時はEmbedへフォールバック)
+- `/level ranking` — サーバー内のTEXT（左）とVOICE（右）の各上位10人を1枚のPNGで表示。累計XP・VC滞在時間と、現在のレベル内での進捗を確認できる。同じXPは同順位で、各部門に参加していない人は対象外。
 - `/level reset <player>` — Manage Server 権限 + 30秒の確認ボタン
 - レベルアップ通知
 
