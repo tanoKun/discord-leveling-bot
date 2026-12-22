@@ -5,8 +5,9 @@ export const CARD_HEIGHT = 300;
 
 const FONT_STACK = '"Noto Sans CJK JP", "Noto Sans JP", "Noto Sans", sans-serif';
 const AVATAR_FETCH_TIMEOUT_MS = 5000;
+const graphemes = new Intl.Segmenter("ja", { granularity: "grapheme" });
 
-const COLORS = {
+export const COLORS = {
   backgroundTop: "#1b1f2a",
   backgroundBottom: "#11141c",
   panel: "#232838",
@@ -37,21 +38,23 @@ function roundedRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-function fitText(ctx, text, maxWidth) {
+export function fitText(ctx, text, maxWidth) {
   if (ctx.measureText(text).width <= maxWidth) {
     return text;
   }
 
-  let truncated = text;
-
-  while (truncated.length > 1 && ctx.measureText(`${truncated}…`).width > maxWidth) {
-    truncated = truncated.slice(0, -1);
+  let truncated = "";
+  for (const { segment } of graphemes.segment(text)) {
+    if (ctx.measureText(`${truncated}${segment}…`).width > maxWidth) {
+      break;
+    }
+    truncated += segment;
   }
 
   return `${truncated}…`;
 }
 
-async function fetchAvatar(avatarUrl) {
+export async function fetchAvatar(avatarUrl) {
   const response = await fetch(avatarUrl, {
     signal: AbortSignal.timeout(AVATAR_FETCH_TIMEOUT_MS)
   });
@@ -66,6 +69,10 @@ async function fetchAvatar(avatarUrl) {
 /** 秒数を "12h 30m" のような表記にする */
 export function formatDuration(seconds) {
   const total = Math.max(0, Math.floor(Number(seconds)));
+  if (total > 0 && total < 60) {
+    return `${total}s`;
+  }
+
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
 

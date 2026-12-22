@@ -98,6 +98,32 @@ export function getVoiceRank(guildId, userId) {
   return rankBy("voice_xp", guildId, userId);
 }
 
+/** 同じXPは /level show と同じく同順位。滞在秒数やIDは表示順だけに使う。 */
+export async function getTopMembers(guildId, limit) {
+  const [text, voice] = await Promise.all([
+    pool.query(
+      `SELECT *, RANK() OVER (ORDER BY text_xp DESC) AS rank
+       FROM level_members
+       WHERE guild_id = $1 AND text_xp > 0
+       ORDER BY text_xp DESC, user_id
+       LIMIT $2`,
+      [guildId, limit]
+    ),
+    pool.query(
+      `SELECT *, RANK() OVER (ORDER BY voice_xp DESC) AS rank
+       FROM level_members
+       WHERE guild_id = $1 AND voice_seconds > 0
+       ORDER BY voice_xp DESC, voice_seconds DESC, user_id
+       LIMIT $2`,
+      [guildId, limit]
+    )
+  ]);
+
+  const rankedMember = (row) => ({ ...toMember(row), rank: Number(row.rank) });
+
+  return { text: text.rows.map(rankedMember), voice: voice.rows.map(rankedMember) };
+}
+
 /**
  * テキストXP付与。Cooldown判定込みでトランザクション処理する。
  * Cooldown中は null を返す(Cooldownは延長しない)。
